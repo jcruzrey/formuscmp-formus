@@ -31,6 +31,12 @@ public interface WebClientApp {
     /** Top bar links. */
     default List<NavItem> navigation() { return List.of(); }
 
+    /**
+     * Where the links of {@link #navigation()} are drawn: {@code "top"} (the default: pills in the top bar) or {@code "left"} (a vertical side menu, under the top bar, for
+     * applications with many sections). Anything else is "top". The user menu and the rest of the top bar do not move.
+     */
+    default String navPosition() { return "top"; }
+
     /** User menu links (above "log out"). */
     default List<NavItem> userMenu() { return List.of(); }
 

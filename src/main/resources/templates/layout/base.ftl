@@ -8,6 +8,8 @@
 <#-- a page framed by a shell (model flag "embedded", from the browser's Sec-Fetch-Dest: iframe) drops the site's top bar and footer -->
 <#local emb = (embedded!false)>
 <#if emb><#local chrome = "none"></#if>
+<#-- an application can ask for its menu on the left (WebClientApp.navPosition): then the top bar keeps brand, language and user, and the links go to a side menu -->
+<#local sideNav = (chrome == "app" && user?? && (navPosition!"top") == "left")>
 <!doctype html>
 <html lang="${((lang!"es") == "en")?then("en-US", "es-MX")}">
 <head>
@@ -25,11 +27,12 @@
 <meta name="fb-urls" content="${urlsJson!"{}"}">
 <#if user??><meta name="fb-user" content="${user.email}" data-name="${user.name!""}" data-role="${user.role!"solicitante"}" data-id="${user.id!""}" data-permisos="${user.permisos!""}"></#if>
 </head>
-<body<#if (bodyClass + (emb?then(" embedded", "")))?trim?has_content> class="${(bodyClass + (emb?then(" embedded", "")))?trim}"</#if>>
+<#local bodyClasses = (bodyClass + (emb?then(" embedded", "")) + (sideNav?then(" with-sidenav", "")))?trim>
+<body<#if bodyClasses?has_content> class="${bodyClasses}"</#if>>
 <#if chrome != "none">
 <header class="topbar"><div class="container topbar-in">
   <a class="brand" href="${user???then(home!"/", "/")}"><img src="${brandLogo!"/static/img/logo-cmp.png"}" alt="${brand!""}"><small>${brand!"Formus Web Client"}</small></a>
-  <#if chrome == "app" && user??>
+  <#if chrome == "app" && user?? && !sideNav>
   <nav class="nav-pills" aria-label="${tr("Principal", "Main")}">
     <#list (navItems![]) as n><#if (n.href!"")?has_content && (n.visible!true)><a href="${n.href}"<#if nav == n.key> aria-current="page"</#if>>${n.label}</a></#if></#list>
   </nav>
@@ -52,6 +55,11 @@
     </#if>
   </div>
 </div></header>
+<#if sideNav>
+<aside class="sidenav"><nav aria-label="${tr("Principal", "Main")}">
+  <#list (navItems![]) as n><#if (n.href!"")?has_content && (n.visible!true)><a href="${n.href}"<#if nav == n.key> aria-current="page"</#if>>${n.label}</a></#if></#list>
+</nav></aside>
+</#if>
 </#if>
 <main>
 <#if flash??>

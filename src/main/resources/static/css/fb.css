@@ -95,6 +95,23 @@ img{max-width:100%}
   .brand small{display:none}
 }
 
+/* ---------- side menu (an application that asks for navPosition "left") ---------- */
+body.with-sidenav{--fb-side:220px}
+.sidenav{position:fixed;left:0;top:var(--fb-topbar);bottom:0;width:var(--fb-side);overflow-y:auto;background:#fff;border-right:1px solid var(--fb-line);padding:14px 10px;z-index:40}
+.sidenav nav{display:flex;flex-direction:column;gap:2px}
+.sidenav a{display:block;padding:10px 14px;border-radius:12px;text-decoration:none;color:var(--fb-ink);font-weight:600;font-size:.92rem}
+.sidenav a:hover{background:var(--fb-tint)}
+.sidenav a[aria-current=page]{background:var(--fb-brand);color:#fff}
+body.with-sidenav main,body.with-sidenav .footer{margin-left:var(--fb-side)}
+@media(max-width:980px){
+  /* narrow screens: the side menu becomes a strip of links under the top bar */
+  .sidenav{position:static;width:auto;border-right:0;border-bottom:1px solid var(--fb-line);padding:8px 12px;overflow-x:auto;overflow-y:visible}
+  .sidenav nav{flex-direction:row;gap:6px}
+  .sidenav a{white-space:nowrap;padding:8px 14px}
+  body.with-sidenav main,body.with-sidenav .footer{margin-left:0}
+}
+@media print{.sidenav{display:none!important}body.with-sidenav main,body.with-sidenav .footer{margin-left:0}}
+
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 22px;border-radius:var(--fb-r-pill);border:1px solid var(--fb-ink);background:#fff;color:var(--fb-ink);font:700 .92rem var(--fb-font);text-decoration:none;cursor:pointer;transition:transform .12s,box-shadow .12s,background .12s}
 .btn:hover{background:var(--fb-tint);color:var(--fb-ink);box-shadow:var(--fb-shadow-1)}

@@ -90,6 +90,7 @@ public class WebClientHandler extends Handler.Wrapper {
         Map<String, Object> shared = c.shared;
         shared.put("home", app.home());
         shared.put("navItems", items(c, app.navigation(), en));
+        shared.put("navPosition", "left".equals(app.navPosition()) ? "left" : "top");
         shared.put("menuItems", items(c, app.userMenu(), en));
         Map<String, Object> flash = new LinkedHashMap<>();
         app.flashMessages().forEach((code, text) -> flash.put(code, en ? text[1] : text[0]));
