@@ -214,7 +214,13 @@ public final class Ctx {
             Thread.currentThread().interrupt();
             throw new IOException("interrupted while reading the upload", e);
         } catch (ExecutionException e) {
-            throw new TooLargeException(maxFile < maxRequest ? maxFile : maxRequest);
+            Throwable cause = e.getCause() == null ? e : e.getCause();
+            String why = String.valueOf(cause.getMessage());
+            // only a size refusal is "too large": any other failure (a full or read-only temp folder, a malformed body) must show its own cause, not hide behind a limit that was not reached
+            if ((cause instanceof org.eclipse.jetty.http.BadMessageException bad && bad.getCode() == 413) || why.toLowerCase(java.util.Locale.ROOT).matches(".*(max|exceed|too large|too big).*(length|size|exceed|large|big).*")) {
+                throw new TooLargeException(maxFile < maxRequest ? maxFile : maxRequest);
+            }
+            throw new IOException("could not read the upload: " + cause.getClass().getSimpleName() + ": " + why, cause);
         }
         Map<String, Object> out = new LinkedHashMap<>();
         List<Upload> uploads = new ArrayList<>();
