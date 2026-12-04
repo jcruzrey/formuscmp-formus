@@ -198,6 +198,7 @@ public final class Ctx {
      */
     public Posted multipart(long maxFile, long maxRequest) throws IOException {
         long declared = request.getLength();
+        long empezo = System.currentTimeMillis();
         if (declared > maxRequest) throw new TooLargeException(maxRequest);
         String boundary = MultiPart.extractBoundary(header("Content-Type"));
         if (boundary == null) throw new IOException("multipart post without boundary");
@@ -220,7 +221,7 @@ public final class Ctx {
             if ((cause instanceof org.eclipse.jetty.http.BadMessageException bad && bad.getCode() == 413) || why.toLowerCase(java.util.Locale.ROOT).matches(".*(max|exceed|too large|too big).*(length|size|exceed|large|big).*")) {
                 throw new TooLargeException(maxFile < maxRequest ? maxFile : maxRequest);
             }
-            throw new IOException("could not read the upload: " + cause.getClass().getSimpleName() + ": " + why, cause);
+            throw new IOException("could not read the upload (the browser announced " + declared + " bytes, " + (System.currentTimeMillis() - empezo) + " ms): " + cause.getClass().getSimpleName() + ": " + why, cause);
         }
         Map<String, Object> out = new LinkedHashMap<>();
         List<Upload> uploads = new ArrayList<>();

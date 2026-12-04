@@ -39,6 +39,13 @@ public final class CommandPipeline {
         this.policy = policy;
     }
 
+    /** A form page posts an id twice when the address has it and the model also has it as a hidden field; a list is not an id the backend can find. */
+    private static void single(Map<String, Object> params, String name) {
+        if (params.get(name) instanceof List<?> l) {
+            params.put(name, l.stream().map(Pages::str).filter(v -> !v.isBlank()).findFirst().orElse(""));
+        }
+    }
+
     public void run(Ctx c, Coords k) throws Exception {
         if (!policy.allows(c, k)) {
             LOG.warn("Command {} refused for {}", k.path(), c.user == null ? "anonymous" : c.user.email());
@@ -73,6 +80,8 @@ public final class CommandPipeline {
         boolean wantsCsv = "csv".equalsIgnoreCase(Pages.str(params.get("format")));
         params.remove("format");
         params.remove("lang");
+        single(params, "uuid");
+        single(params, "puuid");
         String uuid = Pages.str(params.get("uuid")), puuid = Pages.str(params.get("puuid"));
         Integer page = null;
         if (params.containsKey("page")) {

@@ -201,6 +201,17 @@ class WebClientEngineTest {
     }
 
     @Test
+    void anIdPostedTwiceReachesTheBackendOnce() throws Exception {
+        TestHttp b = signIn("ana@example.com");
+        String csrf = TestHttp.csrf(b.get("/inventario/form/producto/1.0/nuevo").body());
+        b.postMultipart("/inventario/form/producto/1.0/guardar", List.of(TestHttp.Part.field("_csrf", csrf),
+                TestHttp.Part.field("uuid", "p-1"), TestHttp.Part.field("uuid", "p-1")));
+        var call = backend.calls("form:producto/guardar").get(0);
+        assertEquals("p-1", call.getUuid());
+        assertEquals("p-1", call.getParameters().get("uuid"));
+    }
+
+    @Test
     void aViewWithoutATemplateFallsBackToTheDefaultView() throws Exception {
         backend.on("form:producto/nuevo", rr -> producto("/form/html/inexistente_es_MX.ftl"));
         HttpResponse<String> r = signIn("ana@example.com").get("/inventario/form/producto/1.0/nuevo");
