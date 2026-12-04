@@ -136,6 +136,12 @@ public class AppConfig {
     // ---- branding (shown by the layout)
     public String brand() { return get(null, "fb.brand.name", "Formus Web Client"); }
 
+    /** The brand in a language ({@code fb.brand.name.en}); without one of its own, {@link #brand()}. */
+    public String brand(String lang) {
+        String own = lang == null ? "" : get(null, "fb.brand.name." + lang, "");
+        return own == null || own.isBlank() ? brand() : own;
+    }
+
     public String brandLogo() { return get(null, "fb.brand.logo", "/static/img/logo-cmp.png"); }
 
     // ---- generic command pipeline

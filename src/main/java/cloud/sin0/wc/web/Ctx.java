@@ -368,7 +368,7 @@ public final class Ctx {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("lang", lang);
         m.put("csrfToken", csrfToken());
-        m.put("brand", cfg.brand());
+        m.put("brand", cfg.brand(lang));
         m.put("brandLogo", cfg.brandLogo());
         m.put("assetV", ASSET_VERSION);
         m.put("embedded", embedded());
