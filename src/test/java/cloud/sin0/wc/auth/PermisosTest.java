@@ -155,4 +155,17 @@ class PermisosTest {
         }
         org.junit.jupiter.api.Assertions.assertThrows(UnsupportedOperationException.class, () -> v.put("otro", java.util.List.of()));
     }
+
+    @Test
+    void aModuleCanBeLimitedToOneResourceType() {
+        Permisos p = Permisos.of("case/form,-case:secret");
+        assertTrue(p.allows(form("case", "libreria", "contenido")));
+        assertFalse(p.allows(basket("case", "form", "nuevo")), "only the form type");
+        assertFalse(p.allows(form("crm", "nota", "nuevo")), "only that module");
+        assertFalse(p.allows(form("case", "secret", "guardar")), "denials still win");
+        assertTrue(p.allows("case", "usecase", "leer"), "a page counts as a form");
+        assertEquals("case/form", Permisos.normalize("Case/Form"));
+        assertNull(Permisos.normalize("case/otro"));
+        assertNull(Permisos.normalize("case:a/b"));
+    }
 }

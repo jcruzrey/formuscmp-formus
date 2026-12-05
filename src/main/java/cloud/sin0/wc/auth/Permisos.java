@@ -10,7 +10,7 @@ import cloud.sin0.wc.web.Coords;
  * The authorization list of a user: the {@code permisos} column of {@code directorio/usuario}, tokens separated by commas.
  *
  * <pre>
- *   token  := [-] module [ : resource [ : action ] ]        (a missing or * segment matches anything)
+ *   token  := [-] module [ / type ] [ : resource [ : action ] ]  (a missing or * segment matches anything; type is form or basket)
  *   action := leer | crear | actualizar | eliminar | * | any exact command name
  * </pre>
  *
@@ -112,7 +112,7 @@ public final class Permisos {
             List<String> segments = new ArrayList<>();
             for (String part : parts) {
                 String seg = part.trim();
-                if (!SEGMENT.matcher(seg).matches()) {
+                if (!SEGMENT.matcher(segments.isEmpty() ? withoutType(seg) : seg).matches()) {
                     return null;
                 }
                 segments.add(seg.isEmpty() ? "*" : seg);
@@ -135,12 +135,12 @@ public final class Permisos {
         String command = k.command().toLowerCase(Locale.ROOT);
         String verb = verbOf(k.type(), command);
         for (String[] d : denials) {
-            if (matches(d, module, name, command, verb)) {
+            if (matches(d, module, k.type(), name, command, verb)) {
                 return false;
             }
         }
         for (String[] g : grants) {
-            if (matches(g, module, name, command, verb)) {
+            if (matches(g, module, k.type(), name, command, verb)) {
                 return true;
             }
         }
@@ -153,7 +153,7 @@ public final class Permisos {
         String command = k.command().toLowerCase(Locale.ROOT);
         String verb = verbOf(k.type(), command);
         for (String[] d : denials) {
-            if (matches(d, module, name, command, verb)) {
+            if (matches(d, module, k.type(), name, command, verb)) {
                 return true;
             }
         }
@@ -168,12 +168,12 @@ public final class Permisos {
         String m = norm(module), r = norm(resource), a = norm(action);
         String verb = VOCABULARY.containsKey(a) ? a : verbOf("form", a);
         for (String[] d : denials) {
-            if (matches(d, m, r, a, verb)) {
+            if (matches(d, m, "form", r, a, verb)) {
                 return false;
             }
         }
         for (String[] g : grants) {
-            if (matches(g, m, r, a, verb)) {
+            if (matches(g, m, "form", r, a, verb)) {
                 return true;
             }
         }
@@ -197,8 +197,17 @@ public final class Permisos {
         return null;
     }
 
-    private static boolean matches(String[] t, String module, String name, String command, String verb) {
-        return (t[0].equals("*") || t[0].equals(module))
+    /** {@code case/form} is the module {@code case} limited to one resource type. */
+    private static String withoutType(String module) {
+        return module.endsWith("/form") || module.endsWith("/basket") ? module.substring(0, module.lastIndexOf('/')) : module;
+    }
+
+    private static boolean matches(String[] t, String module, String type, String name, String command, String verb) {
+        String m = withoutType(t[0]);
+        if (!m.equals(t[0]) && !t[0].substring(m.length() + 1).equals(type)) {
+            return false;
+        }
+        return (m.equals("*") || m.equals(module))
                 && (t[1].equals("*") || t[1].equals(name))
                 && (t[2].equals("*") || t[2].equals(command) || t[2].equals(verb));
     }
