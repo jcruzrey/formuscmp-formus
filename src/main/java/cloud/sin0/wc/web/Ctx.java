@@ -370,6 +370,7 @@ public final class Ctx {
         m.put("csrfToken", csrfToken());
         m.put("brand", cfg.brand(lang));
         m.put("brandLogo", cfg.brandLogo());
+        m.put("wideLayout", cfg.wideLayout());
         m.put("assetV", ASSET_VERSION);
         m.put("embedded", embedded());
         if (user != null) {

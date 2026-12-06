@@ -142,6 +142,9 @@ public class AppConfig {
         return own == null || own.isBlank() ? brand() : own;
     }
 
+    /** Pages use the whole width of the window instead of the centred column ({@code fb.layout.wide=true}). */
+    public boolean wideLayout() { return "true".equalsIgnoreCase(get(null, "fb.layout.wide", "false")); }
+
     public String brandLogo() { return get(null, "fb.brand.logo", "/static/img/logo-cmp.png"); }
 
     // ---- generic command pipeline

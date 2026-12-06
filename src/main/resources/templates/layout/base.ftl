@@ -27,7 +27,7 @@
 <meta name="fb-urls" content="${urlsJson!"{}"}">
 <#if user??><meta name="fb-user" content="${user.email}" data-name="${user.name!""}" data-role="${user.role!"solicitante"}" data-id="${user.id!""}" data-permisos="${user.permisos!""}"></#if>
 </head>
-<#local bodyClasses = (bodyClass + (emb?then(" embedded", "")) + (sideNav?then(" with-sidenav", "")))?trim>
+<#local bodyClasses = (bodyClass + (emb?then(" embedded", "")) + (sideNav?then(" with-sidenav", "")) + ((wideLayout!false)?then(" wide", "")))?trim>
 <body<#if bodyClasses?has_content> class="${bodyClasses}"</#if>>
 <#if chrome != "none">
 <header class="topbar"><div class="container topbar-in">

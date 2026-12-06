@@ -33,6 +33,7 @@ img{max-width:100%}
 .eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;font-weight:700;color:var(--fb-muted)}
 .container{width:100%;max-width:1180px;margin:0 auto;padding:0 24px}
 .container-narrow{max-width:760px}
+body.wide .container{max-width:none}
 .stack>*+*{margin-top:1rem}
 .row{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 .row-between{justify-content:space-between}
