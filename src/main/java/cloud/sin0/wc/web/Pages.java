@@ -43,6 +43,11 @@ public final class Pages {
         return call;
     }
 
+    /** A call without the caller's identity: for the public pages that must answer the same to everybody, also to someone signed in without the permission. */
+    public FormusClient.Call anonymousCall(Ctx c, Command command) {
+        return client.call(command, c.callContext());
+    }
+
     // ---------------------------------------------------------------------------------------------------- model
 
     /**
