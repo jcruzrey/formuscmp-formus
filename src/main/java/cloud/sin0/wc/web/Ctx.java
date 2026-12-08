@@ -428,6 +428,16 @@ public final class Ctx {
         write(200, "text/csv; charset=UTF-8", body);
     }
 
+    /** Sends {@code body} as a downloaded file called {@code fileName} of the given type (a report the backend built): never stored, never sniffed. */
+    public void download(String fileName, String contentType, byte[] body) {
+        response.getHeaders().put(HttpHeader.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName.replaceAll("[^A-Za-z0-9._-]", "_") + "\"");
+        response.getHeaders().put("X-Content-Type-Options", "nosniff");
+        response.getHeaders().put(HttpHeader.CACHE_CONTROL, "private, no-store");
+        response.setStatus(200);
+        response.getHeaders().put(HttpHeader.CONTENT_TYPE, contentType);
+        response.write(true, java.nio.ByteBuffer.wrap(body), callback);
+    }
+
     /**
      * Sends {@code body} as is, to be shown inline by a frame of the same origin (a PDF the page previews): never stored, and with a policy of its own that only says who may frame it
      * (the page-wide one has {@code object-src 'none'}, which a browser's PDF viewer does not accept).
