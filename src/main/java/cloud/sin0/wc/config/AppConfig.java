@@ -145,6 +145,9 @@ public class AppConfig {
     /** Pages use the whole width of the window instead of the centred column ({@code fb.layout.wide=true}). */
     public boolean wideLayout() { return "true".equalsIgnoreCase(get(null, "fb.layout.wide", "false")); }
 
+    /** The plan chip of the top bar ({@code fb.ui.planBadge=false} leaves it out; shown by default). */
+    public boolean planBadge() { return !"false".equalsIgnoreCase(get(null, "fb.ui.planBadge", "true")); }
+
     public String brandLogo() { return get(null, "fb.brand.logo", "/static/img/logo-cmp.png"); }
 
     // ---- generic command pipeline

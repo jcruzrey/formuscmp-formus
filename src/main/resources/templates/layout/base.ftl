@@ -38,7 +38,7 @@
   </nav>
   </#if>
   <div class="topbar-right">
-    <#if chrome == "app" && (user.plan)!?has_content><a class="plan-badge" href="${(urls.plans)!"#"}" title="${tr("Tu plan", "Your plan")}"><i class="bi bi-gem" aria-hidden="true"></i> ${user.plan}</a></#if>
+    <#if chrome == "app" && (planBadge!true) && (user.plan)!?has_content><a class="plan-badge" href="${(urls.plans)!"#"}" title="${tr("Tu plan", "Your plan")}"><i class="bi bi-gem" aria-hidden="true"></i> ${user.plan}</a></#if>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-lang="es" aria-pressed="${((lang!"es") == "es")?c}">ES</button>
       <button type="button" data-lang="en" aria-pressed="${((lang!"es") == "en")?c}">EN</button>
