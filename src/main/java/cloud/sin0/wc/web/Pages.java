@@ -143,6 +143,7 @@ public final class Pages {
                     if (parts.length == 3 && java.util.Arrays.stream(parts).allMatch(p -> p.matches("[a-z][a-z0-9_]{0,39}"))) {
                         ResponseResource r = call(c, new Command(parts[0], "form", parts[1], parts[2])).execute();
                         Object items = FormusClient.hasErrors(r) ? null : dataOf(r).get("items");
+                        if (FormusClient.hasErrors(r)) noChoices(c, field, r);
                         String value = origin.path("value").asText("uuid"), label = origin.path("label").asText("name");
                         if (items instanceof List<?> rows) {
                             for (Object row : rows) {
@@ -153,6 +154,7 @@ public final class Pages {
                 } else {
                     ResponseResource r = call(c, REFERENCE_ROWS).param("origin", field.path("refOrigin").asText()).execute();
                     Object items = FormusClient.hasErrors(r) ? null : dataOf(r).get("items");
+                    if (FormusClient.hasErrors(r)) noChoices(c, field, r);
                     if (items instanceof List<?> rows) {
                         for (Object row : rows) {
                             if (row instanceof Map<?, ?> mr && !str(mr.get("code")).isEmpty()) addOption(options, str(mr.get("code")), str(mr.get("label")));
@@ -164,6 +166,16 @@ public final class Pages {
             }
             field.remove("refOrigin");
         }
+    }
+
+    /** The list could not be read: the log says why (status and message, never data) and the field tells the person instead of showing an empty list with no explanation. */
+    private static void noChoices(Ctx c, com.fasterxml.jackson.databind.node.ObjectNode field, ResponseResource r) {
+        int status = r.getErrorMessages() == null || r.getErrorMessages().isEmpty() ? 0 : r.getErrorMessages().get(0).getStatus();
+        LOG.warn("The choices of {} were refused: status {} {}", field.path("name").asText(), status, messages(r));
+        boolean en = "en".equals(c.lang);
+        field.put("help", status == 403
+                ? (en ? "You do not have permission to see this list (only an administrator can)." : "No tienes permiso para ver esta lista (solo un administrador puede).")
+                : (en ? "The list could not be loaded right now. Reload the page." : "No se pudo cargar la lista ahora mismo. Recarga la página."));
     }
 
     private static void addOption(com.fasterxml.jackson.databind.node.ArrayNode options, String value, String label) {
