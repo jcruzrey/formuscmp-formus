@@ -113,13 +113,62 @@ public final class Pages {
             m.put("buttons", buttons);
             if (res.getModel() != null && !res.getModel().isEmpty()) {
                 try {
-                    m.put("formModel", Ctx.scriptJson(Ctx.JSON.writeValueAsString(new PlatformFormMapper(Ctx.JSON).toBuilderModel(Ctx.JSON.valueToTree(res)))));
+                    com.fasterxml.jackson.databind.node.ObjectNode formModel = new PlatformFormMapper(Ctx.JSON).toBuilderModel(Ctx.JSON.valueToTree(res));
+                    fillReferences(c, formModel);
+                    m.put("formModel", Ctx.scriptJson(Ctx.JSON.writeValueAsString(formModel)));
                 } catch (Exception e) {
                     LOG.warn("The form model of {} could not be built: {}", k.path(), e.getMessage());
                 }
             }
         }
         return m;
+    }
+
+    private static final Command REFERENCE_ROWS = new Command("case", "form", "catalogo", "items");
+
+    /**
+     * Gives the options to the fields of a form model that hold the uuid of a record of another model ({@code refOrigin}): {@code [{value, label}]}, read as the signed-in person.
+     * The origin is either a table ({@code {"origin":"tabla","resource":"voz_cola","fields":[{"name":"uuid"},{"name":"nombre"}]}}: the first column is the value, the second the label)
+     * or a command of the platform that answers {@code data.items} ({@code {"origin":"comando","resource":"voz/campana/guiones","value":"uuid","label":"title"}}). A list that cannot be
+     * read leaves the field with no options: the form still opens.
+     */
+    public void fillReferences(Ctx c, com.fasterxml.jackson.databind.node.ObjectNode model) {
+        for (com.fasterxml.jackson.databind.JsonNode f : model.path("fields")) {
+            if (!(f instanceof com.fasterxml.jackson.databind.node.ObjectNode field) || field.path("refOrigin").asText("").isBlank()) continue;
+            com.fasterxml.jackson.databind.node.ArrayNode options = field.putArray("options");
+            try {
+                com.fasterxml.jackson.databind.JsonNode origin = Ctx.JSON.readTree(field.path("refOrigin").asText());
+                if ("comando".equals(origin.path("origin").asText())) {
+                    String[] parts = origin.path("resource").asText().split("/");
+                    if (parts.length == 3 && java.util.Arrays.stream(parts).allMatch(p -> p.matches("[a-z][a-z0-9_]{0,39}"))) {
+                        ResponseResource r = call(c, new Command(parts[0], "form", parts[1], parts[2])).execute();
+                        Object items = FormusClient.hasErrors(r) ? null : dataOf(r).get("items");
+                        String value = origin.path("value").asText("uuid"), label = origin.path("label").asText("name");
+                        if (items instanceof List<?> rows) {
+                            for (Object row : rows) {
+                                if (row instanceof Map<?, ?> mr && !str(mr.get(value)).isEmpty()) addOption(options, str(mr.get(value)), str(mr.get(label)));
+                            }
+                        }
+                    }
+                } else {
+                    ResponseResource r = call(c, REFERENCE_ROWS).param("origin", field.path("refOrigin").asText()).execute();
+                    Object items = FormusClient.hasErrors(r) ? null : dataOf(r).get("items");
+                    if (items instanceof List<?> rows) {
+                        for (Object row : rows) {
+                            if (row instanceof Map<?, ?> mr && !str(mr.get("code")).isEmpty()) addOption(options, str(mr.get("code")), str(mr.get("label")));
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                LOG.warn("The choices of {} could not be read: {}", field.path("name").asText(), e.getClass().getSimpleName());
+            }
+            field.remove("refOrigin");
+        }
+    }
+
+    private static void addOption(com.fasterxml.jackson.databind.node.ArrayNode options, String value, String label) {
+        if (options.size() >= 500) return;
+        options.addObject().put("value", value).put("label", label.isEmpty() ? value : label);
     }
 
     /** All query parameters of the request (first value each), for pages that keep filters in their links. */

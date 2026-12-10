@@ -141,6 +141,18 @@ class PlatformFormMapperTest {
     }
 
     @Test
+    void aReferenceToAnotherModelIsAListWhenCapturingAndStaysPlainWhenEditing() throws Exception {
+        String origin = "{\\\"origin\\\":\\\"comando\\\",\\\"resource\\\":\\\"voz/campana/colas\\\",\\\"value\\\":\\\"uuid\\\",\\\"label\\\":\\\"name\\\"}";
+        JsonNode resource = OM.readTree("{\"name\":\"agente\",\"model\":[{\"fieldName\":\"cola\",\"label\":\"Cola\",\"componentType\":\"referencia\",\"order\":1,\"dbFieldType\":\"varchar\",\"origin\":\"" + origin + "\"},"
+                + "{\"fieldName\":\"colas\",\"label\":\"Colas\",\"componentType\":\"referencias\",\"order\":2,\"dbFieldType\":\"varchar\",\"origin\":\"" + origin + "\"}]}");
+        JsonNode one = mapper.toBuilderModel(resource).get("fields").get(0), several = mapper.toBuilderModel(resource).get("fields").get(1);
+        assertEquals("select", one.get("type").asText(), "one record: a drop-down list");
+        assertEquals("checkboxes", several.get("type").asText(), "several records: a list of boxes, sent comma separated");
+        assertTrue(one.get("refOrigin").asText().contains("voz/campana/colas"), "the site fills the choices from there");
+        assertEquals("text", mapper.toBuilderModel(resource, true).get("fields").get(0).get("type").asText(), "the designer is not given a type it cannot draw");
+    }
+
+    @Test
     void aCatalogFieldIsAPickerWhenCapturingAndStaysPlainWhenEditing() throws Exception {
         String origin = "{\\\"origin\\\":\\\"tabla\\\",\\\"resource\\\":\\\"prodserv\\\",\\\"fields\\\":[{\\\"name\\\":\\\"codigo\\\"},{\\\"name\\\":\\\"descripcion\\\"}]}";
         JsonNode resource = OM.readTree("{\"name\":\"orden\",\"model\":[{\"fieldName\":\"productos\",\"label\":\"Productos\",\"componentType\":\"catalogo\",\"order\":1,\"required\":true,\"dbFieldType\":\"varchar\",\"origin\":\"" + origin + "\"}]}");

@@ -111,6 +111,12 @@ public final class PlatformFormMapper {
                 // several rows of a table, each with a quantity: the capture page asks the platform for the rows (case/form/catalogo/items) and draws them
                 o.put("type", "catalog");
                 o.put("catalogOrigin", text(f, "origin"));
+            } else if (isReference(f) && !forEditing && !hidden) {
+                // a uuid of another model: the site fills the options (value = the uuid, label = what the person recognises) from the origin, see Pages#fillReferences
+                boolean several = "referencias".equalsIgnoreCase(text(f, "componentType"));
+                o.put("type", several ? "checkboxes" : "select");
+                o.put("refOrigin", text(f, "origin"));
+                if (!several) o.put("placeholder", "");
             } else if (options != null && !options.isEmpty()) {
                 o.put("type", "select");
                 ArrayNode opts = o.putArray("options");
@@ -135,6 +141,12 @@ public final class PlatformFormMapper {
             }
         }
         return out;
+    }
+
+    /** A field that holds the uuid (or several, comma separated) of a record of another model: its origin says where the choices come from. */
+    private static boolean isReference(JsonNode f) {
+        String type = text(f, "componentType");
+        return ("referencia".equalsIgnoreCase(type) || "referencias".equalsIgnoreCase(type)) && !text(f, "origin").isEmpty();
     }
 
     private static String byDbType(String dbType) {

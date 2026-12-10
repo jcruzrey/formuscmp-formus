@@ -4,6 +4,9 @@
 (function () {
   'use strict';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  // an option is a text (value = label) or {value, label}: the uuid of another model's record with the name the person recognises
+  var optValue = function (o) { return o && typeof o === 'object' ? String(o.value == null ? '' : o.value) : o; };
+  var optLabel = function (o) { return o && typeof o === 'object' ? String(o.label == null ? o.value : o.label) : o; };
 
   var BUTTONS = ['boton', 'botonjs', 'guardarjs', 'liga', 'locacion', 'probar', 'someter'];
   var LAYOUT = ['heading', 'paragraph', 'divider'];
@@ -41,13 +44,13 @@
         return lab + '<textarea id="' + esc(id) + '"' + nm + ' rows="' + (+f.rows || 4) + '"' + ph + ro + req + '>' + esc(f.value || '') + '</textarea>' + help + err;
       case 'select':
         return lab + '<select id="' + esc(id) + '"' + nm + req + '><option value="">' + esc(f.placeholder || '') + '</option>' +
-          (f.options || []).map(function (o) { return '<option' + (f.value && o === f.value ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' + help + err;
+          (f.options || []).map(function (o) { var v = optValue(o); return '<option' + (typeof o === 'object' ? ' value="' + esc(v) + '"' : '') + (f.value && v === f.value ? ' selected' : '') + '>' + esc(optLabel(o)) + '</option>'; }).join('') + '</select>' + help + err;
       case 'radio':
         return '<fieldset><legend>' + esc(f.label) + star + '</legend>' +
           (f.options || []).map(function (o) { return '<label class="fb-opt"><input type="radio"' + nm + ' value="' + esc(o) + '"' + req + '>' + esc(o) + '</label>'; }).join('') + '</fieldset>' + help + err;
       case 'checkboxes':
         return '<fieldset><legend>' + esc(f.label) + star + '</legend>' +
-          (f.options || []).map(function (o) { return '<label class="fb-opt"><input type="checkbox" name="' + esc(f.name) + '" value="' + esc(o) + '">' + esc(o) + '</label>'; }).join('') + '</fieldset>' + help + err;
+          (f.options || []).map(function (o) { var v = optValue(o); return '<label class="fb-opt"><input type="checkbox" name="' + esc(f.name) + '" value="' + esc(v) + '"' + (String(f.value || '').split(',').indexOf(v) >= 0 ? ' checked' : '') + '>' + esc(optLabel(o)) + '</label>'; }).join('') + '</fieldset>' + help + err;
       case 'catalog': {   // several rows of a table, each with a quantity; the choice travels in one hidden field: [{codigo, descripcion, cantidad}]
         var en = (document.documentElement.lang || '').indexOf('en') === 0;
         var th = en ? ['Code', 'Description', 'Quantity'] : ['C\u00f3digo', 'Descripci\u00f3n', 'Cantidad'];
