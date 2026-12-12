@@ -141,7 +141,11 @@ public final class Pages {
                 if ("comando".equals(origin.path("origin").asText())) {
                     String[] parts = origin.path("resource").asText().split("/");
                     if (parts.length == 3 && java.util.Arrays.stream(parts).allMatch(p -> p.matches("[a-z][a-z0-9_]{0,39}"))) {
-                        ResponseResource r = call(c, new Command(parts[0], "form", parts[1], parts[2])).execute();
+                        FormusClient.Call question = call(c, new Command(parts[0], "form", parts[1], parts[2]));
+                        origin.path("params").fields().forEachRemaining(e -> {   // what the command is told about the list it must answer (for instance which kind of record)
+                            if (e.getKey().matches("[a-z][a-z0-9_]{0,39}") && e.getValue().isTextual() && e.getValue().asText().matches("[A-Za-z0-9_.-]{1,60}")) question.param(e.getKey(), e.getValue().asText());
+                        });
+                        ResponseResource r = question.execute();
                         Object items = FormusClient.hasErrors(r) ? null : dataOf(r).get("items");
                         if (FormusClient.hasErrors(r)) noChoices(c, field, r);
                         String value = origin.path("value").asText("uuid"), label = origin.path("label").asText("name");
