@@ -109,7 +109,19 @@
     dateFmt: function (iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString(lang === 'es' ? 'es-MX' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' }); },
     dateTimeFmt: function (iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString(lang === 'es' ? 'es-MX' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' }); }
   };
+  // a date kept as epoch milliseconds (<time class="fb-dt" data-epoch data-fmt>) is shown in the viewer's own time zone
+  function localDates(root) {
+    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    $$('time.fb-dt[data-epoch]', root).forEach(function (t) {
+      var d = new Date(Number(t.getAttribute('data-epoch')));
+      if (isNaN(d)) return;
+      var day = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()), hm = p2(d.getHours()) + ':' + p2(d.getMinutes()), f = t.getAttribute('data-fmt');
+      t.textContent = f === 'date' ? day : f === 'time' ? hm : day + ' ' + hm;
+      try { t.title = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* no title */ }
+    });
+  }
+  window.FB.localDates = localDates;
   document.addEventListener('DOMContentLoaded', function () {
     $$('.lang button[data-lang]').forEach(function (b) { b.addEventListener('click', function () { window.FB.setLang(b.dataset.lang); }); });
-    apply(document); document.dispatchEvent(new CustomEvent('fb:ready', { detail: { user: user, lang: lang } })); });
+    apply(document); localDates(document); document.dispatchEvent(new CustomEvent('fb:ready', { detail: { user: user, lang: lang } })); });
 })();

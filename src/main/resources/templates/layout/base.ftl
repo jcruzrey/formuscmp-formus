@@ -78,3 +78,11 @@
 </body>
 </html>
 </#macro>
+
+<#-- A date kept as epoch milliseconds (a long) shown as date and time. fmt: datetime (yyyy-MM-dd HH:mm), date or time. The text is a fallback in the server's zone; fb-app.js
+     rewrites it in the viewer's own time zone. Anything that is not an epoch (an already formatted date, empty) is printed as it is. -->
+<#macro dt v fmt="datetime">
+<#local n = -1>
+<#if v?is_number><#local n = v><#elseif v?is_string && v?matches("\\d{12,14}")><#local n = v?number></#if>
+<#if (n >= 100000000000)><#local d = n?long?number_to_datetime><time class="fb-dt" data-fmt="${fmt}" data-epoch="${n?c}" datetime="${d?iso_utc}">${d?string((fmt == "date")?then("yyyy-MM-dd", (fmt == "time")?then("HH:mm", "yyyy-MM-dd HH:mm")))}</time><#elseif v?is_string && v?has_content>${v}<#else>—</#if>
+</#macro>

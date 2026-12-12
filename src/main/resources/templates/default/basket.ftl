@@ -31,7 +31,7 @@
   <div class="table-wrap"><table class="table"><caption class="visually-hidden">${pageTitle}</caption>
     <thead><tr><#list shown as c><th scope="col"<#if c.align?? || c.width??> style="<#if c.align??>text-align:${c.align};</#if><#if c.width??>width:${c.width?c}px;</#if>"</#if>>${c.label}</th></#list></tr></thead>
     <tbody>
-    <#list (rows![]) as r><tr><#list shown as c><td<#if c.align??> style="text-align:${c.align}"</#if>><@val (r[c.name])!"" /></td></#list></tr></#list>
+    <#list (rows![]) as r><tr><#list shown as c><td<#if c.align??> style="text-align:${c.align}"</#if>><#if (c.format!"")?matches("datetime|date|time")><@l.dt (r[c.name])!"" c.format /><#else><@val (r[c.name])!"" /></#if></td></#list></tr></#list>
     </tbody></table></div>
   <#if !(rows![])?has_content><div class="empty"><i class="bi bi-inbox" aria-hidden="true"></i><p>${l.tr("Sin registros.", "No records.")}</p></div></#if>
   <#if (pages > 1)>

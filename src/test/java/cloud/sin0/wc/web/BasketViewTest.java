@@ -103,4 +103,32 @@ class BasketViewTest {
 		assertEquals(10, back.getBasketOptions().get("pageSize"));
 		assertEquals(true, back.getBasketOptions().get("exportCsv"));
 	}
+
+	@Test
+	void unCampoDeFechaOFechaHoraDeLaBaseSeMuestraComoFechaYUnFormatoExplicitoManda() {
+		Field alta = campo("falta", "Alta", true);
+		alta.setDbFieldType("datetime");
+		Field dia = campo("dia", "Dia", true);
+		dia.setDbFieldType("date");
+		Field hora = campo("hora", "Hora", true);
+		hora.setDbFieldType("datetime");
+		hora.setFormat("time");   // the property of the field overrides what the stored type suggests
+		Field texto = campo("nombre", "Nombre", true);
+		texto.setDbFieldType("varchar");
+		List<Map<String, Object>> c = BasketView.columnsOf(recurso(alta, dia, hora, texto));
+		assertEquals("datetime", c.get(0).get("format"));
+		assertEquals("date", c.get(1).get("format"));
+		assertEquals("time", c.get(2).get("format"));
+		assertFalse(c.get(3).containsKey("format"));
+	}
+
+	@Test
+	void elCsvEscribeLasFechasEnMilisegundosComoFechaYNoTocaLoDemas() {
+		Map<String, Object> fecha = new LinkedHashMap<>(Map.of("name", "falta", "label", "Alta", "show", true, "format", "datetime"));
+		Map<String, Object> texto = new LinkedHashMap<>(Map.of("name", "nombre", "label", "Nombre", "show", true));
+		String csv = BasketView.csv(List.of(fecha, texto), List.of(new LinkedHashMap<>(Map.of("falta", 1797109513000L, "nombre", "1797109513000"))));
+		assertTrue(csv.contains("2026-12-12 21:05,1797109513000"), csv);
+		assertEquals("ya formateada", BasketView.dated("ya formateada", "datetime"));
+		assertEquals("2026-12-12", BasketView.dated(1797109513000L, "date"));
+	}
 }

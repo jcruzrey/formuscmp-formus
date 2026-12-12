@@ -38,6 +38,10 @@ public final class BasketView {
             col.put("show", f.isShowInBasket());
             if (f.getFormat() != null && !f.getFormat().isBlank()) {
                 col.put("format", f.getFormat());
+            } else if ("datetime".equalsIgnoreCase(f.getDbFieldType()) || "timestamp".equalsIgnoreCase(f.getDbFieldType())) {
+                col.put("format", "datetime");   // the database keeps it as epoch milliseconds; the field's own format property overrides this
+            } else if ("date".equalsIgnoreCase(f.getDbFieldType())) {
+                col.put("format", "date");
             }
             String align = f.getAlign() == null ? "" : f.getAlign().trim().toLowerCase();
             if (align.equals("left") || align.equals("center") || align.equals("right")) {
@@ -79,11 +83,22 @@ public final class BasketView {
         for (Map<String, Object> r : rows) {
             for (int i = 0; i < shown.size(); i++) {
                 Object v = r.get(String.valueOf(shown.get(i).get("name")));
-                sb.append(i == 0 ? "" : ",").append(cell(v == null ? "" : v instanceof List<?> l ? String.join("; ", l.stream().map(String::valueOf).toList()) : String.valueOf(v)));
+                sb.append(i == 0 ? "" : ",").append(cell(v == null ? "" : v instanceof List<?> l ? String.join("; ", l.stream().map(String::valueOf).toList()) : dated(v, shown.get(i).get("format"))));
             }
             sb.append("\r\n");
         }
         return sb.toString();
+    }
+
+    /** A date kept as epoch milliseconds, in UTC, for a column whose format is datetime, date or time; any other value as it is. */
+    static String dated(Object v, Object format) {
+        final String f = format == null ? "" : format.toString();
+        final String s = String.valueOf(v);
+        if (!(f.equals("datetime") || f.equals("date") || f.equals("time")) || !s.matches("\\d{12,14}")) {
+            return s;
+        }
+        final java.time.ZonedDateTime t = java.time.Instant.ofEpochMilli(Long.parseLong(s)).atZone(java.time.ZoneOffset.UTC);
+        return t.format(java.time.format.DateTimeFormatter.ofPattern(f.equals("date") ? "yyyy-MM-dd" : f.equals("time") ? "HH:mm" : "yyyy-MM-dd HH:mm"));
     }
 
     private static String cell(String v) {
