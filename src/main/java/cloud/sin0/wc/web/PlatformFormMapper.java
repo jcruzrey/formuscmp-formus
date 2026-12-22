@@ -146,7 +146,9 @@ public final class PlatformFormMapper {
     /** A field that holds the uuid (or several, comma separated) of a record of another model: its origin says where the choices come from. */
     private static boolean isReference(JsonNode f) {
         String type = text(f, "componentType");
-        return ("referencia".equalsIgnoreCase(type) || "referencias".equalsIgnoreCase(type)) && !text(f, "origin").isEmpty();
+        // a LIST whose origin is a table (for instance a patient of `dircto`) is drawn the same way: the first column is the value, the second the label
+        boolean tableList = "lista".equalsIgnoreCase(type) && text(f, "origin").replace(" ", "").contains("\"origin\":\"tabla\"");
+        return (("referencia".equalsIgnoreCase(type) || "referencias".equalsIgnoreCase(type)) && !text(f, "origin").isEmpty()) || tableList;
     }
 
     private static String byDbType(String dbType) {

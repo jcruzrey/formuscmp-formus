@@ -162,4 +162,17 @@ class PlatformFormMapperTest {
         assertTrue(capture.get("required").asBoolean());
         assertEquals("text", mapper.toBuilderModel(resource, true).get("fields").get(0).get("type").asText(), "the designer is not given a type it cannot draw");
     }
+
+    @Test
+    void aListWhoseOriginIsATableIsADropDownFilledFromThatTable() throws Exception {
+        String origin = "{\\\"origin\\\":\\\"tabla\\\",\\\"resource\\\":\\\"dircto\\\",\\\"fields\\\":[{\\\"name\\\":\\\"codigo\\\"},{\\\"name\\\":\\\"nombre\\\"},{\\\"name\\\":\\\"tipo\\\",\\\"filter\\\":\\\"paciente\\\"}]}";
+        JsonNode resource = OM.readTree("{\"name\":\"planpago\",\"model\":[{\"fieldName\":\"paciente\",\"label\":\"Paciente\",\"componentType\":\"lista\",\"order\":1,\"required\":true,\"dbFieldType\":\"varchar\",\"origin\":\"" + origin + "\"},"
+                + "{\"fieldName\":\"estado\",\"label\":\"Estado\",\"componentType\":\"lista\",\"order\":2,\"dbFieldType\":\"varchar\",\"origin\":\"{\\\"origin\\\":\\\"recurso\\\",\\\"resource\\\":\\\"inlinevalues\\\",\\\"fields\\\":[{\\\"name\\\":\\\"a,b\\\"}]}\"}]}");
+        JsonNode patient = mapper.toBuilderModel(resource).get("fields").get(0), inline = mapper.toBuilderModel(resource).get("fields").get(1);
+        assertEquals("select", patient.get("type").asText());
+        assertTrue(patient.get("refOrigin").asText().contains("dircto") && patient.get("refOrigin").asText().contains("paciente"), "the site fills the choices from the table, filtered by type");
+        assertTrue(patient.get("required").asBoolean());
+        assertFalse(inline.has("refOrigin"), "a list of fixed values keeps its own options");
+        assertEquals("text", mapper.toBuilderModel(resource, true).get("fields").get(0).get("type").asText(), "the designer is not given a type it cannot draw");
+    }
 }
