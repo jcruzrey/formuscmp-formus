@@ -360,6 +360,14 @@ public final class Ctx {
 
     /** {@link #can(String, String, String)} with a token {@code module:resource:action}; a missing action is {@code leer}. */
     public boolean can(String token) {
+        if (token != null && token.contains("&")) {   // "a:b:c&x:y:z": every one of them
+            for (String part : token.split("&")) {
+                if (!can(part.trim())) {
+                    return false;
+                }
+            }
+            return true;
+        }
         String[] p = (token == null ? "" : token).split(":", -1);
         return can(p.length > 0 ? p[0] : "", p.length > 1 ? p[1] : "", p.length > 2 ? p[2] : "");
     }

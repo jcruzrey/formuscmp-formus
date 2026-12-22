@@ -114,6 +114,8 @@ class EnginePermisosTest {
         assertTrue(root.contains("Administración"), "whoever can the permiso sees it");
         String staffWithoutGrants = signIn("staff.boss@example.com").get("/mine").body();
         assertFalse(staffWithoutGrants.contains("Administración"), "the role staff shows nothing by itself");
+        assertTrue(root.contains("Ambos permisos"), "an item with several tokens joined by & needs all of them: root has everything");
+        assertFalse(signIn("gerente@example.com").get("/mine").body().contains("Ambos permisos"), "one of the two is missing");
     }
 
     @Test

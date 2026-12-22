@@ -65,7 +65,8 @@ class WebClientEngineTest {
         }
         @Override public List<NavItem> navigation() {
             return List.of(new NavItem("stock", "Existencias", "Stock", "/inventario/basket/producto/1.0/nuevo"),
-                    new NavItem("admin", "Administración", "Admin", "/admin/basket/x/1.0/nuevo").withPermiso("admin:x:leer"));
+                    new NavItem("admin", "Administración", "Admin", "/admin/basket/x/1.0/nuevo").withPermiso("admin:x:leer"),
+                    new NavItem("both", "Ambos permisos", "Both grants", "/both").withPermiso("admin:x:leer&inventario:producto:leer"));
         }
         @Override public List<NavItem> userMenu() {
             return List.of(NavItem.group("Recursos", "Resources", new NavItem("stock", "Existencias del menú", "Stock in the menu", "/inventario/basket/producto/1.0/nuevo"),
