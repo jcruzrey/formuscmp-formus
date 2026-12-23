@@ -168,8 +168,22 @@ public final class Pages {
             } catch (Exception e) {
                 LOG.warn("The choices of {} could not be read: {}", field.path("name").asText(), e.getClass().getSimpleName());
             }
+            keepStoredChoice(field, options);
             field.remove("refOrigin");
         }
+    }
+
+    /** A record saved when the list showed names holds the name: it is kept as the choice of the option that carries that label (only when exactly one does), so editing does not blank it. */
+    private static void keepStoredChoice(com.fasterxml.jackson.databind.node.ObjectNode field, com.fasterxml.jackson.databind.node.ArrayNode options) {
+        String stored = field.path("value").asText("").trim();
+        if (stored.isEmpty()) return;
+        String match = null;
+        int hits = 0;
+        for (com.fasterxml.jackson.databind.JsonNode o : options) {
+            if (stored.equals(o.path("value").asText())) return;
+            if (stored.equalsIgnoreCase(o.path("label").asText("").trim())) { match = o.path("value").asText(); hits++; }
+        }
+        if (hits == 1) field.put("value", match);
     }
 
     /** The list could not be read: the log says why (status and message, never data) and the field tells the person instead of showing an empty list with no explanation. */
