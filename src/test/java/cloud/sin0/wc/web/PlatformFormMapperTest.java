@@ -175,4 +175,16 @@ class PlatformFormMapperTest {
         assertFalse(inline.has("refOrigin"), "a list of fixed values keeps its own options");
         assertEquals("text", mapper.toBuilderModel(resource, true).get("fields").get(0).get("type").asText(), "the designer is not given a type it cannot draw");
     }
+
+    @Test
+    void theTimeZoneAndLanguageFieldsAreDropDownsLikeTheirPlatformTemplates() throws Exception {
+        JsonNode resource = OM.readTree("{\"name\":\"paciente\",\"model\":[{\"fieldName\":\"zhoraria\",\"label\":\"Zona Horaria\",\"componentType\":\"zhoraria\",\"order\":1,\"dbFieldType\":\"varchar\"},"
+                + "{\"fieldName\":\"idioma\",\"label\":\"Idioma\",\"componentType\":\"idioma\",\"order\":2,\"dbFieldType\":\"varchar\"}]}");
+        JsonNode zone = mapper.toBuilderModel(resource).get("fields").get(0), language = mapper.toBuilderModel(resource).get("fields").get(1);
+        assertEquals("select", zone.get("type").asText());
+        assertEquals(82, zone.get("options").size());
+        assertEquals("America/Mexico_City", zone.get("options").get(zone.get("options").findValuesAsText("value").indexOf("America/Mexico_City")).get("value").asText());
+        assertEquals("es_MX", language.get("options").get(0).get("value").asText());
+        assertEquals("text", mapper.toBuilderModel(resource, true).get("fields").get(0).get("type").asText(), "the designer keeps the stored type");
+    }
 }

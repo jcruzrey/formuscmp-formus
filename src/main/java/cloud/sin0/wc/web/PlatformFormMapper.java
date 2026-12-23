@@ -117,6 +117,11 @@ public final class PlatformFormMapper {
                 o.put("type", several ? "checkboxes" : "select");
                 o.put("refOrigin", text(f, "origin"));
                 if (!several) o.put("placeholder", "");
+            } else if (!forEditing && !hidden && fixedChoices(text(f, "componentType")) != null) {
+                // the platform's own zhoraria / idioma field templates are drop-downs with a fixed list; the client draws the same
+                o.put("type", "select");
+                o.set("options", fixedChoices(text(f, "componentType")));
+                o.put("placeholder", "");
             } else if (options != null && !options.isEmpty()) {
                 o.put("type", "select");
                 ArrayNode opts = o.putArray("options");
@@ -141,6 +146,35 @@ public final class PlatformFormMapper {
             }
         }
         return out;
+    }
+
+    private static volatile List<String[]> zones;
+
+    /** Choices of the platform field types that are a fixed drop-down ({@code zhoraria}: time zones, {@code idioma}: languages); null for any other type. */
+    private ArrayNode fixedChoices(String componentType) {
+        ArrayNode a = mapper.createArrayNode();
+        if ("idioma".equalsIgnoreCase(componentType)) {
+            a.addObject().put("value", "es_MX").put("label", "Español");
+            a.addObject().put("value", "en_US").put("label", "English");
+            return a;
+        }
+        if (!"zhoraria".equalsIgnoreCase(componentType)) return null;
+        List<String[]> z = zones;
+        if (z == null) {
+            z = new java.util.ArrayList<>();
+            try (var in = PlatformFormMapper.class.getResourceAsStream("timezones.txt")) {
+                if (in != null) for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\n")) {
+                    int i = line.indexOf('|');
+                    if (i > 0) z.add(new String[] {line.substring(0, i), line.substring(i + 1).trim()});
+                }
+            } catch (java.io.IOException e) {
+                return null;
+            }
+            zones = z;
+        }
+        if (z.isEmpty()) return null;
+        for (String[] e : z) a.addObject().put("value", e[0]).put("label", e[1]);
+        return a;
     }
 
     /** A field that holds the uuid (or several, comma separated) of a record of another model: its origin says where the choices come from. */
